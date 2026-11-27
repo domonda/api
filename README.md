@@ -496,11 +496,13 @@ and the `searchText` of `filterDocuments` does not find text on later pages.
 
 ### GraphQL mutation examples
 
-Besides reading data, the GraphQL API can create, update and delete the
-**booking lines** (accounting items) of an invoice, together with their
-**cost center** and **cost unit** bookings — everything the accounting view
-offers on a document. Every write is attributed to the `API` user, so it shows
-up as the editing party in the accounting-item edit log.
+Besides reading data, the GraphQL API can
+[add bank transactions and link them to invoices](#add-bank-transactions-and-link-them-to-invoices),
+and create, update and delete the **booking lines** (accounting items) of an
+invoice, together with their **cost center** and **cost unit** bookings —
+everything the accounting view offers on a document. Every write is attributed
+to the `API` user, so it shows up as the editing party in the accounting-item
+edit log.
 
 > Mutation arguments and object IDs use the `RowId` suffix (e.g. `rowId`,
 > `invoiceDocumentRowId`, `generalLedgerAccountRowId`), consistent with the
@@ -509,6 +511,61 @@ up as the editing party in the accounting-item edit log.
 > the [Graph*i*QL explorer](https://domonda.app/api/public/graphiql) to look
 > them up. A mutation only ever affects objects of the client-company the API
 > key belongs to.
+
+#### Add bank transactions and link them to invoices:
+
+`createBankTransaction` adds a transaction to a bank account of the
+client-company and links it to the invoices with the given internal numbers:
+the `internalNumber` of the [invoice JSON](#upload-structured-invoice-data-as-json)
+uploaded with each document.
+
+```gql
+mutation {
+  createBankTransaction(input: {
+    iban: "DE89 3704 0044 0532 0130 00"   # spaces and case don't matter
+    type: INCOMING                        # INCOMING or OUTGOING
+    amount: 1200                          # in the account's currency, never negative
+    bookingDate: "2026-11-20"
+    # Optional:
+    valueDate: "2026-11-21"
+    partnerName: "Muster I AG"
+    partnerIban: "AT611904300234573201"   # partnerBic too, an invalid one is left out
+    reference: ["Booking 2026-000123", "Invoice R-2026-17"]
+    invoiceInternalNumbers: ["R-2026-17"]
+  }) {
+    bankTransaction {
+      rowId
+      amount
+      bookingDate
+    }
+  }
+}
+```
+
+- **Links:** a number that belongs to no invoice of the client-company, or to
+  several, is skipped without an error, like that of an invoice not uploaded
+  yet. Several transactions can link to one invoice, like partial payments.
+  The domonda app shows a link as a match by the `API` user.
+- **Automatic matching:** a new transaction without any link is matched to
+  invoices automatically, like a transaction of a bank statement.
+- **Sending again:** a transaction with the same `type`, `partnerName`,
+  `amount`, `reference` and `bookingDate` on the account is not added twice.
+  The mutation returns the existing one and adds its new links, so a failed
+  request can be sent again, and sending a transaction again with the number
+  of an invoice uploaded later links it.
+- **Unique reference:** two payments with the same type, partner, amount and
+  booking date therefore count as one. Put a booking number that is unique in
+  your system into the `reference` of every transaction.
+- **One request at a time:** send the requests for one bank account one after
+  another, not in parallel.
+- **Only from the API:** the account must get its transactions only through
+  this mutation. An account with a bank connection is refused, and bank
+  statements must not be uploaded for it either: each bank import can add a
+  payment a second time and deletes the unlinked transactions it doesn't
+  contain.
+
+Several transactions can go into one request as aliases of the mutation. One
+that fails doesn't undo the others.
 
 #### Create an invoice booking line (accounting item):
 
