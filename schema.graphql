@@ -1588,7 +1588,7 @@ type Query implements Node {
   currentClientCompany: ClientCompany
 
   """
-  Currently authenticated `ClientCompany.company_id`. Returns NULL when the request's API key has been revoked in private.api_key.
+  Currently authenticated `ClientCompany.company_id`. Returns NULL when the request's API key has been revoked in private.api_key, or when an MCP execute_query claim is not signed.
   """
   currentClientCompanyId: UUID
 
@@ -4109,6 +4109,9 @@ type DocumentCategory implements Node {
     """
     condition: DocumentCategoryObjectInstanceCondition
   ): DocumentCategoryObjectInstancesConnection!
+
+  """Whether documents of the `DocumentCategory` have visual pages."""
+  hasPages: Boolean
 }
 
 """Document type"""
@@ -12468,6 +12471,22 @@ type Mutation {
     input: AddInvoiceAccountingItemCostUnitInput!
   ): AddInvoiceAccountingItemCostUnitPayload
 
+  """
+  Adds a `BankTransaction` to the `BankAccount` with the `iban`, unless the account imports its transactions from a bank connection.
+  
+  The `amount` is in the currency of the account and not negative, the `type` gives the direction.
+  
+  Links the transaction to the invoices with the `invoiceInternalNumbers`. A number that doesn't belong to exactly one invoice is skipped. A new transaction without any link gets matched to invoices automatically.
+  
+  A transaction with the same `type`, `partnerName`, `amount`, `reference` and `bookingDate` on the account is not added again: the existing one gets the links and is returned, so a failed request can be repeated. A unique booking number in the `reference` keeps two such payments apart.
+  """
+  createBankTransaction(
+    """
+    The exclusive input argument for this mutation. An object type, make sure to see documentation for this object’s fields.
+    """
+    input: CreateBankTransactionInput!
+  ): CreateBankTransactionPayload
+
   """Creates a `ClientCompanyPurchase`."""
   createClientCompanyPurchase(
     """
@@ -12793,6 +12812,59 @@ input AddInvoiceAccountingItemCostUnitInput {
   invoiceAccountingItemRowId: UUID!
   clientCompanyCostUnitRowId: UUID!
   amount: Float!
+}
+
+"""The output of our `createBankTransaction` mutation."""
+type CreateBankTransactionPayload {
+  """
+  The exact same `clientMutationId` that was provided in the mutation input,
+  unchanged and unused. May be used by a client to track mutations.
+  """
+  clientMutationId: String
+  bankTransaction: BankTransaction
+
+  """
+  Our root query field type. Allows us to run any query from our mutation payload.
+  """
+  query: Query
+
+  """
+  Reads a single `BankAccount` that is related to this `BankTransaction`.
+  """
+  bankAccountByAccountRowId: BankAccount!
+
+  """
+  Reads a single `PartnerCompany` that is related to this `BankTransaction`.
+  """
+  partnerCompanyByPartnerCompanyRowId: PartnerCompany
+
+  """Reads a single `Document` that is related to this `BankTransaction`."""
+  documentByImportDocumentRowId: Document
+
+  """An edge for our `BankTransaction`. May be used by Relay 1."""
+  bankTransactionEdge(
+    """The method to use when ordering `BankTransaction`."""
+    orderBy: [BankTransactionsOrderBy!] = [PRIMARY_KEY_ASC]
+  ): BankTransactionsEdge
+}
+
+"""All input for the `createBankTransaction` mutation."""
+input CreateBankTransactionInput {
+  """
+  An arbitrary string value with no semantic meaning. Will be included in the
+  payload verbatim. May be used to track mutations by the client.
+  """
+  clientMutationId: String
+  iban: String!
+  type: BankTransactionType!
+  amount: Float!
+  bookingDate: Date!
+  valueDate: Date
+  partnerName: String
+  partnerIban: String
+  partnerBic: String
+  reference: [String]
+  invoiceInternalNumbers: [String]
 }
 
 """The output of our `createClientCompanyPurchase` mutation."""
