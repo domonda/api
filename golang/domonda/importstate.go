@@ -44,6 +44,14 @@ func (i ImportState) Validate() error {
 	return nil
 }
 
+// ValidOr returns i if it is any of the valid values for ImportState, else defaultVal
+func (i ImportState) ValidOr(defaultVal ImportState) ImportState {
+	if i.Valid() {
+		return i
+	}
+	return defaultVal
+}
+
 // Enums returns all valid values for ImportState
 func (ImportState) Enums() []ImportState {
 	return []ImportState{

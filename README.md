@@ -1463,7 +1463,7 @@ import (
     "context"
     "github.com/domonda/api/golang/domonda"
     "github.com/domonda/go-types/uu"
-    "github.com/ungerik/go-fs"
+    "unger.software/go-fs"
 )
 
 func uploadDocument() error {

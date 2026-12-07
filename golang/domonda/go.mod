@@ -2,12 +2,12 @@ module github.com/domonda/api/golang/domonda
 
 go 1.26.0
 
-tool github.com/ungerik/go-enum
+tool unger.software/go-enum
 
 require (
 	github.com/domonda/go-types v1.0.0-beta.2
 	github.com/stretchr/testify v1.12.1
-	github.com/ungerik/go-fs v0.0.0-20260223082201-e2c085a20e01
+	unger.software/go-fs v1.0.0
 )
 
 require (
@@ -20,7 +20,7 @@ require (
 	github.com/domonda/go-errs v1.0.3 // indirect
 	github.com/domonda/go-pretty v1.0.0 // indirect
 	github.com/fatih/color v1.19.0 // indirect
-	github.com/fsnotify/fsnotify v1.9.0 // indirect
+	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/goccy/go-json v0.11.2 // indirect
 	github.com/gogs/chardet v0.0.0-20211120154057-b7413eaefb8f // indirect
 	github.com/google/go-cmp v0.7.0 // indirect
@@ -40,14 +40,13 @@ require (
 	github.com/pkg/xattr v0.4.12 // indirect
 	github.com/ssor/bom v0.0.0-20170718123548-6386211fdfcf // indirect
 	github.com/teamwork/tnef v0.0.0-20200108124832-7deabccfdb32 // indirect
-	github.com/ungerik/go-astvisit v0.0.0-20251017171216-b7bb0384dd33 // indirect
-	github.com/ungerik/go-enum v0.0.0-20251216115906-f928944aa546 // indirect
-	go.yaml.in/yaml/v3 v3.0.5 // indirect
-	golang.org/x/mod v0.41.0 // indirect
-	golang.org/x/net v0.61.0 // indirect
-	golang.org/x/sync v0.24.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
-	golang.org/x/text v0.43.0 // indirect
-	golang.org/x/tools v0.51.0 // indirect
+	go.yaml.in/yaml/v3 v3.0.6 // indirect
+	golang.org/x/mod v0.43.0 // indirect
+	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/tools v0.53.0 // indirect
 	mvdan.cc/xurls/v2 v2.6.0 // indirect
+	unger.software/go-enum v1.4.0 // indirect
 )
