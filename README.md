@@ -37,6 +37,7 @@ The Domonda API is a comprehensive platform for managing financial documents, in
 4. [**MCP Server (AI assistant access)**](#mcp-server-ai-assistant-access) — **new**
 5. [**Go SDK**](#go-sdk)
    * [Installation](#installation)
+   * [Migrating from github.com/ungerik/go-fs](#migrating-from-githubcomungerikgo-fs)
    * [Usage examples](#usage-examples)
    * [Upload iDWELL CRM ticket](#put-idwell-crm-ticket)
 
@@ -1440,6 +1441,34 @@ Install the SDK using Go modules:
 
 ```bash
 go get github.com/domonda/api/golang/domonda
+```
+
+### Migrating from github.com/ungerik/go-fs
+
+`UploadDocument` takes its files as `fs.FileReader` of
+[unger.software/go-fs](https://pkg.go.dev/unger.software/go-fs) v1,
+which replaces the pre-v1 package `github.com/ungerik/go-fs`.
+The two `FileReader` interfaces are not compatible
+(for example `ReadAll` and `ContentHash` take a `context.Context` in v1),
+so code that passes a `github.com/ungerik/go-fs` file no longer compiles.
+Change its import to `unger.software/go-fs`:
+
+```diff
+-import fs "github.com/ungerik/go-fs"
++import "unger.software/go-fs"
+```
+
+Calls like `fs.File("invoice.pdf")` and `fs.NewMemFile(name, data)` stay the same.
+
+Upload errors with a response status other than 200 are of type `*domonda.StatusError`,
+which has the `StatusCode` (409 for a duplicate document)
+and the error `Message` of the server:
+
+```go
+var statusErr *domonda.StatusError
+if errors.As(err, &statusErr) && statusErr.StatusCode == http.StatusConflict {
+    // The document was uploaded before
+}
 ```
 
 ### Package Documentation
