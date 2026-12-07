@@ -151,6 +151,14 @@ func (r RealEstateObjectType) Validate() error {
 	return nil
 }
 
+// ValidOr returns r if it is any of the valid values for RealEstateObjectType, else defaultVal
+func (r RealEstateObjectType) ValidOr(defaultVal RealEstateObjectType) RealEstateObjectType {
+	if r.Valid() {
+		return r
+	}
+	return defaultVal
+}
+
 // Enums returns all valid values for RealEstateObjectType
 func (RealEstateObjectType) Enums() []RealEstateObjectType {
 	return []RealEstateObjectType{
